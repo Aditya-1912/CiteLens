@@ -10,7 +10,7 @@ CiteLens searches your PDF, DOCX, TXT and Markdown files on your machine. It ext
 
 ## Quick start
 
-Use Linux, Git and Python 3.11 or 3.12 with `venv`. Sign in to GitHub with an account that can read the private repository.
+Use Linux, Git and Python 3.11 or 3.12 with `venv`. If GitHub requests authentication, sign in with an account that has read access.
 
 ```sh
 git clone --branch dev https://github.com/Aditya-1912/CiteLens.git
@@ -21,6 +21,8 @@ cd CiteLens
 Open [localhost:8501](http://localhost:8501) or the address printed by Streamlit. The launcher creates a virtual environment on first use. The first search downloads the required models from Hugging Face and verifies their checksums. CPU inference works without an API key or GPU.
 
 **Restoring the entire project?** From a fresh checkout, use Python 3.12 and GNU Make. Run `make restore` to install the locked dependencies, download the public corpus and models, verify the saved results and run the full test suite. Then start the app with `./run.sh`. The [recovery guide](docs/RECOVERY.md) also covers individual files and Git bundles.
+
+**Verified on [`d3f6f39`](https://github.com/Aditya-1912/CiteLens/commit/d3f6f394deb480e972d7467638345b7e08552715)** — All 28 tests passed in a fresh GitHub checkout on Linux with Python 3.12. Streamlit passed its startup health check. [Verification details](PROJECT_PROGRESS.md)
 
 ## Try it with a two-page PDF
 

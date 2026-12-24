@@ -1,6 +1,6 @@
 # Continue CiteLens
 
-Work on the private [dev branch](https://github.com/Aditya-1912/CiteLens/tree/dev). Review the [build log](PROJECT_PROGRESS.md) and [recovery guide](docs/RECOVERY.md). Preserve existing history and keep raw uploads, weights, credentials, indexes and private working data outside Git.
+Work on the [dev branch](https://github.com/Aditya-1912/CiteLens/tree/dev). Confirm repository visibility before pushing. Review the [build log](PROJECT_PROGRESS.md) and [recovery guide](docs/RECOVERY.md). Preserve existing history and keep raw uploads, weights, credentials, indexes and private working data outside Git.
 
 From a clean checkout on Linux with Python 3.12, run `make restore`, then `./run.sh`. For a portable release, run `make backup` on a clean dev commit. See [operations](docs/OPERATIONS.md) for individual commands.
 

@@ -1,6 +1,6 @@
 # Recover CiteLens
 
-The private [dev branch](https://github.com/Aditya-1912/CiteLens/tree/dev) contains the source, Streamlit pages, sample PDF, dependency pins, configuration, tests, benchmark labels, saved measurements, notebook, reports and backup tools. A fresh checkout can verify the published experiment without repeating the held-out run.
+The [dev branch](https://github.com/Aditya-1912/CiteLens/tree/dev) contains the source, Streamlit pages, sample PDF, dependency pins, configuration, tests, benchmark labels, saved measurements, notebook, reports and backup tools. A fresh checkout can verify the published experiment without repeating the held-out run.
 
 ## Replace one missing file
 
@@ -17,7 +17,7 @@ Substitute a path such as `src/citelens/chat.py` for `README.md`. To restore a f
 
 ## Rebuild from GitHub
 
-Use a new directory on Linux with Git, GNU Make, Python 3.12 and its venv module. You need GitHub access to the private repository and network access for the initial downloads. On Ubuntu 24.04 the system packages are `git make python3.12 python3.12-venv`. For scanned PDFs, install `tesseract-ocr` and `tesseract-ocr-eng` as well.
+Use a new directory on Linux with Git, GNU Make, Python 3.12 and its venv module. The initial setup requires network access to GitHub, the Python package index and Hugging Face. On Ubuntu 24.04 the system packages are `git make python3.12 python3.12-venv`. For scanned PDFs, install `tesseract-ocr` and `tesseract-ocr-eng` as well.
 
 ```sh
 git clone --branch dev https://github.com/Aditya-1912/CiteLens.git CiteLens-restored
