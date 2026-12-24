@@ -24,9 +24,13 @@ with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as z:
     for name in sorted(
         subprocess.check_output(["git", "ls-files"], text=True).splitlines()
     ):
-        if name in allow or (
-            name.startswith(("src/citelens/", "tests/"))
-            and name.endswith((".py", ".css"))
+        if (
+            name in allow
+            or name == "tests/fixtures/recall-v1.json"
+            or (
+                name.startswith(("src/citelens/", "tests/"))
+                and name.endswith((".py", ".css"))
+            )
         ):
             p = Path(name)
             data = p.read_bytes()

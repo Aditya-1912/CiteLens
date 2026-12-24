@@ -5,6 +5,7 @@ from time import perf_counter
 from .answers import ask as extract, OUT
 from .search import Chunk, tokens
 from .models import cross_scores
+from .versions import select
 
 
 def constrained(question, passage):
@@ -34,8 +35,14 @@ def qualify(claim):
         claim.update(text=quote, start=claim["quote_start"], end=claim["quote_end"])
 
 
-def ask(db, q, mode="hybrid", threshold=-10):
+def ask(db, q, mode="hybrid", threshold=-10, as_of=None):
     t = perf_counter()
+    if db:
+        db, q = select(db, q, as_of)
+        if not db:
+            return dict(
+                text=OUT, claims=[], abstained=True, reason="no applicable version"
+            )
     result = extract(db, q, mode, threshold)
     if not result["claims"]:
         return result

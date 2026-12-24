@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "teams": ["Copper", "Sage", "Elm", "Maple", "Hazel", "Cedar", "Rose", "Linden"],
+  "topics": [
+    ["travel", "flights require approval", "Who approves flights for travel"],
+    ["repair", "broken equipment goes to facilities", "Where does broken equipment go for repair"],
+    ["printing", "poster proofs go to design", "Who checks poster proofs for printing"],
+    ["training", "the orientation session occurs monthly", "How often is the orientation training"],
+    ["booking", "reserve rooms through the portal", "How do I reserve rooms for a booking"]
+  ],
+  "n": 40,
+  "recall_at_5": 1.0,
+  "allowed_absolute_drop": 0.03
+}

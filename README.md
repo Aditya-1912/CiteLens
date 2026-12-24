@@ -83,3 +83,30 @@ Upload [CiteLens_Complete.ipynb](notebooks/CiteLens_Complete.ipynb) into Colab. 
 * [Owner question review](data/eval/review.csv) and [blind answer review](results/review.csv) use [this rubric](docs/REVIEW.md).
 * [Corpus attribution and model origins](docs/ATTRIBUTION.md) are paired with [the manifest](data/manifest/mdn.json) and [model checksums](configs/models.json).
 * [Interview guide](docs/INTERVIEW.md), [recovery and GitHub instructions](docs/RECOVERY.md), [progress log](PROJECT_PROGRESS.md) and [continuation notes](RESUME_TASK.md).
+
+## Optional local services
+
+Both the app and API accept explicitly dated versions such as `manual--2024-01-01.pdf` and `manual--2025-03-01.pdf`. Ask “As of 2024-07-01, what is the travel allowance?” to select the latest filename date at or before that day per document family. Undated documents remain searchable. With no date, both versions can be retrieved. Inspect cited filenames and check conflicting evidence. A filename is an explicit convention, independent of the legal effective date in a document.
+
+For private local use only, start the stateless FastAPI server in a separate terminal after setup.
+
+```sh
+.venv/bin/python -m pip install -r requirements-api.txt
+PYTHONPATH=src .venv/bin/python -m uvicorn citelens.api:app --host 127.0.0.1 --port 8765 --no-access-log
+```
+
+```sh
+curl http://127.0.0.1:8765/health
+curl -H 'Content-Type: application/json' http://127.0.0.1:8765/ask -d '{"question":"Who is the project manager?","documents":[{"name":"notes.txt","text":"The project manager is Priya Singh."}],"mode":"bm25"}'
+```
+
+Supply text for Markdown or plain text, or base64_data for binary documents. The request can set as_of to an ISO date or structure to true for heading-aware passage boundaries. Use one API worker. Requests are limited to 16 MiB, 30 submissions a minute and one inference at a time. A 120-second response timeout leaves the worker reserved until outstanding computation finishes. Public downloads use up to three attempts. Logs include stage metadata and omit document and question content. There is no public authentication or multi-tenant service layer.
+
+The optional container starts Streamlit on port 8501. It excludes uploads, checkpoints, environment files and model weights. First use still requires public downloads.
+
+```sh
+docker build -t citelens:dev .
+docker run --rm -p 127.0.0.1:8501:8501 citelens:dev
+```
+
+The manual GitHub Actions workflow runs offline unit checks after installing dependencies. No remote workflow was triggered. Check free minutes before dispatching. The deterministic retrieval fixture in [recall-v1.json](tests/fixtures/recall-v1.json) has 40 synthetic cases, 2.5 percentage points of resolution and a gate at a drop greater than three points. Its baseline is fixed independently of the MDN study.
