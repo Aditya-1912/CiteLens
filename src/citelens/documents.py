@@ -1,9 +1,11 @@
 """One canonical character interval per source block. Never paginate flowing text."""
 
-import re, zipfile
+import re
+import zipfile
 from dataclasses import dataclass, field
-from pathlib import Path
 from io import BytesIO
+from pathlib import Path
+
 from .settings import digest
 
 MAX_BYTES = 12 * 1024**2

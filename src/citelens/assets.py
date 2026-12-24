@@ -1,8 +1,9 @@
-from pathlib import Path
 from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
 from time import sleep
-from .settings import digest, read, atomic
+
 from .documents import parse
+from .settings import atomic, digest, read
 
 
 def fetch_one(item):
