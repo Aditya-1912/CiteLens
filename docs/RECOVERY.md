@@ -25,10 +25,10 @@ The intended remote is https://github.com/Aditya-1912/CiteLens.git. Verify the o
 set -eu
 test "$(git branch --show-current)" = dev
 test -z "$(git status --porcelain)"
-test "$(gh api repos/Aditya-1912/CiteLens --jq '[.full_name,.private,.permissions.push] | @tsv')" = "$(printf 'Aditya-1912/CiteLens\\ttrue\\ttrue')"
+test "$(gh api repos/Aditya-1912/CiteLens --jq '[.full_name,.private,.permissions.push] | @tsv')" = "$(printf 'Aditya-1912/CiteLens\ttrue\ttrue')"
 remote=https://github.com/Aditya-1912/CiteLens.git
 refs=$(git ls-remote "$remote")
-printf '%s\\n' "$refs"
+printf '%s\n' "$refs"
 test -z "$refs"
 { git remote get-url origin >/dev/null 2>&1 && git remote rename origin bundle; } || true
 git remote add origin "$remote"

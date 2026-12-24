@@ -4,7 +4,8 @@ from citelens.search import chunks, Index, pack
 from citelens.settings import config
 from citelens.documents import parse
 from citelens.models import encode, prefix, windows
-from citelens.answers import ask, OUT
+from citelens.answers import OUT
+from citelens.chat import ask
 
 pytestmark = pytest.mark.skipif(
     not os.getenv("CITELENS_MODELS"), reason="Requires verified local weights"
@@ -62,3 +63,43 @@ def test_real_pdf():
         "When does the library open on Sunday?",
     ]:
         assert ask(db, q, "hybrid", threshold)["text"] == OUT
+
+
+def test_near_miss_pdf():
+    import pymupdf as fitz
+
+    p = fitz.open()
+    p.new_page().insert_text(
+        (40, 40),
+        "Harbor employee handbook\nFull-time employees receive 18 days of paid leave per year.\nLeave requests must be sent to the HR department at least 10 days in advance.\nThe reimbursement limit for work-related travel is $750.",
+    )
+    p.new_page().insert_text(
+        (40, 40),
+        "The main office is located in Pune.\nThe project manager is Priya Singh.\nThe launch date is 17 August 2025.",
+    )
+    doc = parse("example.pdf", p.tobytes())
+    db = Index(list(chunks([doc], config())), config(), "e5")
+    valid = {
+        "How many days of paid leave are employees entitled to?": "18 days",
+        "How early must I submit a leave request?": "at least 10 days",
+        "What is the travel reimbursement limit?": "$750",
+        "Where is the main office?": "Pune",
+        "Who is the project manager?": "Priya Singh",
+        "When is the launch?": "17 August 2025",
+        "Who is Priya Singh?": "project manager",
+        "Which department handles leave requests?": "HR",
+    }
+    for q, value in valid.items():
+        a = ask(db, q)
+        assert value in a["text"] and a["claims"][0]["text"] in doc.text
+    for q in [
+        "What is the CEO's salary?",
+        "How many sick days do employees get?",
+        "How many annual leave days do part-time employees receive?",
+        "What is the capital of India?",
+        "Who is the chief executive?",
+        "How does photosynthesis work?",
+        "What is the office address?",
+        "What is the phone number of the HR department?",
+    ]:
+        assert ask(db, q)["text"] == OUT, q

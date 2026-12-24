@@ -5,7 +5,7 @@ from .settings import config, read
 from .assets import assets, corpus
 from .documents import parse
 from .search import chunks, Index
-from .answers import ask
+from .chat import ask
 from .evidence import questions
 from .study import develop
 from .experiment import calibrate, evaluate

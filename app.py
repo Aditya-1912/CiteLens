@@ -6,7 +6,8 @@ import streamlit as st
 from citelens.documents import Library
 from citelens.search import Index, chunks
 from citelens.settings import config, read
-from citelens.answers import ask, UPLOAD
+from citelens.answers import UPLOAD
+from citelens.chat import ask
 from citelens.models import model
 
 st.set_page_config(
@@ -29,6 +30,32 @@ def clear():
 def remove(name):
     lib.remove(name)
     clear()
+
+
+@st.dialog("Document viewer", width="large")
+def viewer(name):
+    doc = lib.files[name]
+    st.text(name)
+    for flag in sorted(set(doc.flags))[:8]:
+        st.caption(flag)
+    if doc.blocks[0].page is not None:
+        pages = list(dict.fromkeys(b.page for b in doc.blocks))
+        page = st.selectbox("Physical page", pages, key="view" + doc.version)
+        blocks = [b for b in doc.blocks if b.page == page]
+        text = doc.text[blocks[0].start : blocks[-1].end]
+    else:
+        text = doc.text
+    if len(text) > 8000:
+        part = st.number_input(
+            "Text segment",
+            1,
+            (len(text) + 7999) // 8000,
+            1,
+            key="segment" + doc.version,
+        )
+        text = text[(part - 1) * 8000 : part * 8000]
+    with st.container(height=390):
+        st.text(text)
 
 
 def library():
@@ -63,12 +90,14 @@ def library():
     for name, d in list(lib.files.items()):
         col, trash = st.columns([5, 1], vertical_alignment="center")
         with col:
-            with st.expander(name, icon=":material/description:"):
-                for flag in sorted(set(d.flags))[:6]:
-                    st.caption(flag)
-                st.text(d.text[:2500])
-                if len(d.text) > 2500:
-                    st.caption("Showing the first 2,500 characters")
+            safe_name = name.replace("[", "［").replace("]", "］").replace("!", "！")
+            if st.button(
+                safe_name,
+                icon=":material/description:",
+                key="viewfile" + d.id,
+                width="stretch",
+            ):
+                viewer(name)
         trash.button(
             "Remove",
             icon=":material/delete:",
@@ -132,10 +161,29 @@ def show(result):
                         stage_ms=result["ms"],
                         first_score=result["top_score"],
                         reader_margin=result["best_margin"],
+                        support_score=result.get("support_score"),
                         reader_ms=result["reader_ms"],
                         evidence_tokens=result["evidence_tokens"],
                     )
                 )
+
+
+def offline_search():
+    """Retrieval diagnostic only. No unsupported automatic answer on model failure."""
+    with st.expander("Search passages only"):
+        st.caption("Keyword matches only. The reader is unavailable.")
+        term = st.text_input("Find a passage", max_chars=120)
+        if term.strip():
+            cfg = config()
+            db = Index(list(chunks(lib.unique(), cfg, neural=False)), cfg)
+            hits, _ = db.search(term, "bm25")
+            if not hits:
+                st.caption("No keywords matched.")
+            for chunk, _ in hits[:3]:
+                st.text(
+                    chunk.doc.name + " · " + chunk.doc.location(chunk.start, chunk.end)
+                )
+                st.text(chunk.text)
 
 
 def ask_page():
@@ -170,6 +218,8 @@ def ask_page():
                 st.error(
                     "Check model downloads and file limits. Try Keywords for a smaller index."
                 )
+    if lib.files and "index" not in s:
+        offline_search()
     if not s.messages:
         if not lib.files:
             illustration()
