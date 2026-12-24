@@ -1,10 +1,17 @@
 """Two-page print summary from verified observations."""
 
-from pathlib import Path
 from reportlab.lib.colors import HexColor
 from reportlab.pdfgen.canvas import Canvas
 from reportlab.lib.utils import simpleSplit
 from citelens.settings import read
+from reportlab.pdfbase import pdfmetrics
+from reportlab.pdfbase.ttfonts import TTFont
+import reportlab
+from pathlib import Path
+
+fonts = Path(reportlab.__file__).parent / "fonts"
+pdfmetrics.registerFont(TTFont("Vera", str(fonts / "Vera.ttf")))
+pdfmetrics.registerFont(TTFont("Vera-Bold", str(fonts / "VeraBd.ttf")))
 
 data = read("results/summary.json")
 run = read("results/run.json")
@@ -23,12 +30,12 @@ light = "#ecf5f2"
 
 def text(x, y, s, size=11, color=ink, bold=False):
     c.setFillColor(HexColor(color))
-    c.setFont("Helvetica-Bold" if bold else "Helvetica", size)
+    c.setFont("Vera-Bold" if bold else "Vera", size)
     c.drawString(x, y, s)
 
 
-def para(x, y, s, width=487, size=11):
-    for line in simpleSplit(s, "Helvetica", size, width):
+def para(x, y, s, width=487, size=10.5):
+    for line in simpleSplit(s, "Vera", size, width):
         text(x, y, line, size, muted)
         y -= size * 1.46
     return y
@@ -42,8 +49,8 @@ def box(x, y, w, h, color=light):
 def header(page, title, subtitle):
     text(48, 792, "CITELENS    /    RESEARCH NOTE", 10, teal, True)
     text(432, 792, "PROVISIONAL     %d / 2" % page, 9, muted, True)
-    text(48, 744, title, 26, ink, True)
-    para(48, 714, subtitle, 490, 12)
+    text(48, 744, title, 21, ink, True)
+    para(48, 714, subtitle, 490, 11)
     c.setStrokeColor(HexColor("#b9d5cf"))
     c.line(48, 66, 547, 66)
     text(
@@ -72,7 +79,7 @@ def stat(x, y, label, value):
 
 header(
     1,
-    "How often did search find the evidence?",
+    "How often did search find evidence?",
     "The primary comparison tested reranked hybrid search against BM25 on 56 answerable questions. Both searched the same 60 MDN pages and used identical chunk boundaries.",
 )
 stat(48, 562, "BM25   /   RECALL AT 5", f"{base['R5']:.1%}")

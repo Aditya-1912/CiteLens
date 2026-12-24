@@ -78,3 +78,11 @@ The reader uses extractive question answering to keep inference local and audita
 46. **What does peak RSS mean?** It is a high-water mark for a process. Model loading and previous work can affect it. It is not per-mode incremental memory.
 47. **What latency matters?** Median shows typical response time and p95 exposes long waits. Separate cold setup from warm search, packing and reading.
 48. **What would you change next?** Review the mismatches, sample a new domain and reserve a fresh holdout before making a new performance claim.
+
+## Three résumé bullets
+
+* Built CiteLens, a local Streamlit document assistant with PDF, DOCX, Markdown and text ingestion, source highlighting, span validation and explicit abstention.
+* Designed a provisional 100-question retrieval study over 60 pinned MDN pages, comparing BM25, BGE, E5, reciprocal rank fusion and MiniLM reranking with shared evidence labels.
+* Implemented paired evaluation with 2,000 cluster bootstrap resamples, stage latency tracking, resumable item checkpoints, failure inspection and checksum-verified result import.
+
+Scope and counts come from [the split](../data/eval/questions.jsonl), [manifest](../data/manifest/mdn.json) and [paired results](../results/summary.json). These bullets make no claim of human verification or production deployment.
