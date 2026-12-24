@@ -53,11 +53,47 @@ def evaluate_page():
     ]
     frame = pd.DataFrame(subset).groupby("system").mean()
     st.caption(f"Macro recall · {len(subset) // 3} questions per system")
-    st.bar_chart(
-        frame[["R1", "R3", "R5", "R10", "packed"]].T,
-        stack=False,
-        color=["#8499a5", "#2d6598", "#087e72"],
+    import altair as alt
+
+    order = ["R1", "R3", "R5", "R10", "packed"]
+    long = (
+        frame[order]
+        .reset_index()
+        .melt("system", var_name="measure", value_name="recall")
     )
+    long["measure"] = long["measure"].map(
+        dict(zip(order, ["Top 1", "Top 3", "Top 5", "Top 10", "Packed"]))
+    )
+    long["system"] = long["system"].map(
+        {"bm25": "BM25", "hybrid": "Hybrid", "rerank": "Reranked hybrid"}
+    )
+    chart = (
+        alt.Chart(long)
+        .mark_bar(cornerRadiusTopLeft=3, cornerRadiusTopRight=3)
+        .encode(
+            x=alt.X(
+                "measure:N",
+                sort=["Top 1", "Top 3", "Top 5", "Top 10", "Packed"],
+                title=None,
+                axis=alt.Axis(labelAngle=0),
+            ),
+            xOffset="system:N",
+            y=alt.Y(
+                "recall:Q",
+                scale=alt.Scale(domain=[0, 1]),
+                axis=alt.Axis(format=".0%"),
+                title=None,
+            ),
+            color=alt.Color(
+                "system:N",
+                scale=alt.Scale(range=["#8499a5", "#2d6598", "#087e72"]),
+                legend=alt.Legend(orient="top", title=None),
+            ),
+            tooltip=["system:N", "measure:N", alt.Tooltip("recall:Q", format=".1%")],
+        )
+        .properties(height=250)
+    )
+    st.altair_chart(chart, use_container_width=True)
     st.dataframe(frame.round(3))
     st.subheader("Reader quality")
     st.caption(

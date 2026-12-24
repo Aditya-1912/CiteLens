@@ -23,3 +23,26 @@ def test_broken_index(monkeypatch):
     app.session_state["library"] = lib
     app.run()
     assert not app.exception and app.error and "index" not in app.session_state
+
+
+def test_measurement_views():
+    from pathlib import Path
+    import pytest
+
+    if not Path("results/summary.json").exists():
+        pytest.skip("No measured research in this checkout")
+    for fn in ["evaluate_page", "failure_page"]:
+        app = AppTest.from_string(
+            f"from citelens.views import {fn}\n{fn}()", default_timeout=20
+        ).run()
+        assert not app.exception
+        if fn == "evaluate_page":
+            app.selectbox[0].select("date").run()
+            assert (
+                not app.exception
+                and len(app.metric) == 3
+                and "3 questions per system" in " ".join(x.value for x in app.caption)
+            )
+        else:
+            app.selectbox[0].select("bm25").run()
+            assert not app.exception and app.expander
