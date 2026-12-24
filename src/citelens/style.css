@@ -1,0 +1,22 @@
+.stMainBlockContainer { max-width: 950px; padding-top: 3.5rem; }
+[data-testid="stSidebar"] { border-right: 1px solid #dfe9e9; }
+[data-testid="stSidebarUserContent"] { padding-top: 1.3rem; }
+.brand { font-size: 25px; font-weight: 720; letter-spacing: -1px; margin-bottom: 15px; }
+.brand span { display:inline-grid; place-items:center; background:#087e72; color:white; width:34px; height:34px; border-radius:10px; font-size:32px; line-height:42px; vertical-align:middle; margin-right:5px; }
+[data-testid="stPageLink"] a { padding: 9px 12px; border-radius:9px; font-weight:500; }
+[data-testid="stPageLink"] a[aria-current="page"] {background:#dcefeb; color:#07675f;}
+[data-testid="stSidebar"] [data-testid="stVerticalBlock"] {gap: .45rem;}
+[data-testid="stFileUploaderDropzone"] {border:1px dashed #88b5ad; background:#fff; border-radius:12px; padding:1rem;}
+[data-testid="stFileUploaderDropzoneInstructions"] small {display:none}
+[data-testid="stChatInput"] {box-shadow:0 4px 20px #1739380a; border-radius:16px; border:1px solid #bdd0ce; padding:8px; background:#f8fbfa;}
+.welcome {text-align:center; margin:clamp(30px,12vh,145px) auto 20px;}
+.welcome h1 {font-size:32px; letter-spacing:-1px; padding:16px 0 8px;}
+.welcome p {color:#577077; line-height:1.6; font-size:17px;}
+.citation {border-left:3px solid #13998b; padding:14px 18px; background:#f3f8f7; border-radius:0 10px 10px 0; font-size:14px; color:#326460; overflow-wrap:anywhere;}
+.citation div {margin-top:7px; font-size:16px; line-height:1.65; color:#253f46;}
+mark {background:#ffe5a3; color:#253f46;}
+hr {margin: .65rem 0 !important;}
+[data-testid="stSidebar"] [data-testid="stColumn"]:last-child button p {font-size:0;}
+[data-testid="stSidebar"] [data-testid="stColumn"]:last-child button {padding:0; min-width:30px;}
+[data-testid="stFileUploaderDropzone"] small {display:none;}
+.welcome h1 {margin:0;}

@@ -1,0 +1,15 @@
+[theme]
+primaryColor = "#087e72"
+backgroundColor = "#ffffff"
+secondaryBackgroundColor = "#f4f7f7"
+textColor = "#182f39"
+font = "sans serif"
+[server]
+maxUploadSize = 12
+disconnectedSessionTTL = 120
+headless = true
+[browser]
+gatherUsageStats = false
+[client]
+toolbarMode = "minimal"
+showErrorDetails = "none"

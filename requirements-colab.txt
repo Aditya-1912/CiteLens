@@ -1,0 +1,3 @@
+# CPU ONNX runtime. Does not uninstall or replace PyTorch or the CUDA stack.
+-r requirements.txt
+pytest==8.4.2
