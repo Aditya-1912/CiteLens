@@ -1,0 +1,9 @@
+size: 256
+overlap: 0.15
+minimum: 64
+threshold: 0.55
+candidates: 50
+rerank: 30
+passages: 5
+budget: 2000
+seed: 1912

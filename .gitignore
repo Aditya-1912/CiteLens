@@ -1,0 +1,15 @@
+.venv/
+.models/
+.env*
+.streamlit/secrets.toml
+data/raw/
+data/benchmark/
+.local/
+__pycache__/
+*.pyc
+*.egg-info/
+build/
+dist/
+.*cache/
+*.zip
+*.bundle

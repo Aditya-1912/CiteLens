@@ -1,0 +1,2 @@
+# Build log
+1. Local dev initialized after Git and GitHub API 404. Python 3.12, CPU quota 2, RAM limit 8 GiB. Installed with uv pip install -r requirements-dev.txt. Fetched 60 pinned MDN files and verified hashes. python -m pytest -q passed 5 offline checks. BM25 query "rate limiting requests" retrieved 429.md line 10. No private data, model or raw files staged. Next, test exact neural ranking and freeze the plan.
