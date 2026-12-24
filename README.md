@@ -1,112 +1,97 @@
 # CiteLens
 
-Ask questions about private English documents. The Streamlit app highlights the words behind each answer and shows the file and physical page or section. Inference runs on your machine when you launch locally.
+**Ask a question. Check the passage behind the answer.**
 
-## Start
+CiteLens searches your PDF, DOCX, TXT and Markdown files on your machine. It extracts a short answer from the text and highlights it alongside the filename and page or section. You can open the document in the sidebar to read the surrounding text.
 
-On Linux with Python 3.11 or 3.12 and venv installed, run one command in this folder.
+[Quick start](#quick-start) · [Sample PDF](examples/library.pdf) · [Restore a checkout](docs/RECOVERY.md) · [Research report](docs/REPORT.md) · [Two-page summary](docs/CiteLens.pdf)
+
+![CiteLens answering a question about the library director with a highlighted passage on page 2, then declining an unrelated question](docs/images/document-chat.png)
+
+## Quick start
+
+Use Linux, Git and Python 3.11 or 3.12 with `venv`. Sign in to GitHub with an account that can read the private repository.
 
 ```sh
+git clone --branch dev https://github.com/Aditya-1912/CiteLens.git
+cd CiteLens
 ./run.sh
 ```
 
-Open the displayed Streamlit address. On the first run allow time for package downloads. The first search retrieves pinned public model assets. No API key or paid service is required. Run `make models` after setup to prefetch every model. Keep the server private. Scans may require local Tesseract English data. See [formats, limits and privacy](docs/ARCHITECTURE.md).
+Open [localhost:8501](http://localhost:8501) or the address printed by Streamlit. The launcher creates a virtual environment on first use. The first search downloads the required models from Hugging Face and verifies their checksums. CPU inference works without an API key or GPU.
 
-1. Drop a PDF, DOCX, TXT or Markdown file into Documents. Select the file to inspect extracted text. Removing or replacing it resets chat and the search index.
-2. Ask one self-contained question. For a quick demo, save “The support desk opens at 09:00 on weekdays.” in a text file, then ask “When does the support desk open?”
-3. Check the highlighted passage. Try “Who won the World Cup?” The expected refusal is **Question out of context.** With an empty library the app asks for a file.
-4. Switch between Hybrid, Hybrid + reranking and Keywords. Evaluation and Failures show separate benchmark observations. They never search your uploads.
+**Restoring the entire project?** From a fresh checkout, use Python 3.12 and GNU Make. Run `make restore` to install the locked dependencies, download the public corpus and models, verify the saved results and run the full test suite. Then start the app with `./run.sh`. The [recovery guide](docs/RECOVERY.md) also covers individual files and Git bundles.
+
+## Try it with a two-page PDF
+
+Drag [examples/library.pdf](examples/library.pdf) into **Documents**. Wait for processing to finish, leave **Hybrid** selected and try these questions one at a time.
+
+| Question | Expected response | Evidence |
+| --- | --- | --- |
+| Who is the library director? | Maya Patel | Page 2 |
+| How many books can I borrow? | Up to seven books | Page 1 |
+| When does the library close? | Question out of context. | The document gives only opening hours |
+| Who won the World Cup? | Question out of context. | Unrelated to the document |
+
+Select a filename to inspect the extracted text or use the trash icon to remove it. Changing the document collection clears the chat and rebuilds the search index. An empty collection prompts you to upload a document first.
+
+**Evaluation** and **Failures** show results from a separate public benchmark. Your uploads stay out of that study.
+
+## How it works
 
 ```mermaid
-flowchart LR
-  A[Session files] --> B[Parse and map offsets]
-  B --> C[Chunks]
-  C --> D[BM25]
-  C --> E[E5 or BGE with FAISS]
-  D --> F[Rank fusion]
-  E --> F
-  F --> G[Optional MiniLM reranking]
-  G --> H[Pack cited evidence]
-  D --> H
-  H --> I[Local span reader]
-  I --> J[Check scope and quotes]
-  J --> K[Answer or refusal]
+flowchart TD
+    A[Session documents] --> B[Extract text and retain source locations]
+    B --> C[Split into passages]
+    C --> D[BM25 keyword search]
+    C --> E[Dense search with FAISS]
+    D --> F[Reciprocal rank fusion]
+    E --> F
+    F --> G[Optional MiniLM reranking]
+    G --> H[Select evidence]
+    D -->|Keywords mode| H
+    H --> I[Extract an answer and check its source]
+    I --> J[Highlighted citation or refusal]
 ```
 
-## Research
+**Hybrid** combines keyword and semantic search. **Hybrid + reranking** scores the leading candidates again with a cross-encoder. **Keywords** uses lexical retrieval alone. All three modes use a local extractive reader. Ask self-contained questions, since earlier chat turns are excluded from retrieval.
 
-[Research report](docs/REPORT.md) · [Two-page summary](docs/CiteLens.pdf) · [Study plan](docs/EVALUATION_PLAN.md) · [Machine-readable scores](results/summary.json) · [Individual observations](results/records.json)
+### Privacy and limits
+
+- Run the server on a trusted machine. The browser sends files to that server. Parsing and inference run there, and the app has no external answer service or built-in public authentication.
+- A session accepts up to 20 files, 12 MiB per file and 200 pages per PDF. Scanned pages may require local English Tesseract data. Check extraction warnings, especially for tables and complex layouts.
+- A highlight confirms where the words appeared. The reader can still select the wrong fact or miss a qualifier. Verify important answers against the original document.
+
+See [architecture and safeguards](docs/ARCHITECTURE.md) for session handling, model behavior and parser limits.
+
+## Benchmark results
+
+The CPU study used [60 English MDN pages](data/manifest/mdn.json) on HTTP status codes and [100 provisional questions](data/eval/questions.jsonl). We used 30 questions for development and held out 70 for testing. Recall measures the fraction of labeled evidence retrieved, averaged over the 56 answerable test questions. Median retrieval time covers all 70 and excludes answer extraction.
 
 <!-- measured -->
 
-On 56 answerable held-out questions, BM25 reached **93.8%** Recall@5, hybrid reached **97.3%**, and reranked hybrid reached **97.3%**. The paired reranked change from BM25 was **+3.6 percentage points** (95% cluster bootstrap interval +0.0 to +9.4, 2,000 valid resamples). Across all 70 questions, median retrieval took 2.0 ms for BM25 and 8,877.5 ms for reranked hybrid. All labels are provisional. The interval includes zero. The data do not establish an improvement. Normalized answer exact match was 8.9% with BM25 and 8.9% with reranking.
+| Retrieval method | Recall@1 | Recall@5 | Median retrieval | Answer exact match |
+| --- | ---: | ---: | ---: | ---: |
+| BM25 | 66.1% | 93.8% | 2.0 ms | 8.9% |
+| Hybrid | 68.8% | 97.3% | 22.1 ms | Retrieval only |
+| Hybrid + reranking | 83.9% | 97.3% | 8,877.5 ms | 8.9% |
 
-![CPU retrieval comparison](results/recall.svg)
+Reranking changed Recall@5 by **+3.6 percentage points** compared with BM25. The 95% paired cluster bootstrap interval was +0.0 to +9.4 points (2,000 resamples). The interval includes zero, so a gain remains uncertain.
+
+Answer quality was the main limitation. Exact match uses normalized answers on 56 questions. Of the 14 questions without supporting evidence, the reader answered 7 with BM25 and 7 with reranking when it should have declined.
 
 <!-- measured -->
 
-The app adds qualifier and weak-span checks tested separately on sample PDFs. The benchmark compares the same frozen span reader across search methods. It measures English MDN documents, with key/value header examples rather than complex tables. A quote can be real and still address the wrong fact. Scans, long multi-step questions, dates and conflicting policies require inspection.
+The live app uses shorter passages and additional checks for unsupported answers. The study evaluated a fixed reader with 512-token passages. Its scores describe this benchmark only. Owner review of the labels, blinded answer review and independent Colab replication remain pending.
 
-## Reproduce or inspect
+[Study plan](docs/EVALUATION_PLAN.md) · [Scores and intervals](results/summary.json) · [Per-question records](results/records.json) · [Failure cases](results/failures.json) · [Review instructions](docs/REVIEW.md)
 
-Run commands from the repository root. Make targets set PYTHONPATH. Direct module commands require `export PYTHONPATH=src` and an activated environment.
+## Project guide
 
-| Command | Purpose |
+| Goal | Start here |
 | --- | --- |
-| `make setup` | Create .venv and install pinned direct runtime and development dependencies |
-| `make test` | Offline tests without external model calls |
-| `make fetch` | Fetch or hash-check the public corpus |
-| `make models` | Fetch and hash-check four ONNX models |
-| `make smoke` | Retrieve a real MDN passage without neural models |
-| `make index` | Build the default benchmark index in RAM |
-| `make integration` | Include tokenizer and live PDF checks |
-| `make dev` | Run development selection and calibrate the reader |
-| `make frozen` | Run or resume the paired test protocol and create the reports |
-| `make verify` | Verify hashes and reconstruct rankings' evidence scores, grades and summaries |
-| `make export` | Write .local/results.zip |
-| `make import FILE=/path/to/results.zip` | Validate and store a separate copy in .local/imports |
-| `make notebook` | Embed tracked, allowlisted source files in the notebook |
-| `make backup` | Package the clean committed project, study and results plus a Git bundle |
-
-For a pinned Linux Python 3.12 environment, install requirements-lock.txt in a fresh venv. For an unpublished experiment use a fresh checkout. The shipped results are already measured. Development and test commands write into results/. Repetition of this holdout is for reproduction only. The original run ID is in [run.json](results/run.json). To edit retrieval defaults see [the YAML](configs/default.yaml). Configuration is validated by Pydantic. For a non-benchmark query, put files in ignored data/raw and run the following.
-
-```sh
-source .venv/bin/activate
-export PYTHONPATH=src
-python -m citelens ask --raw --mode hybrid --size 256 "When does the support desk open?"
-```
-
-### Notebook and review
-
-Upload [CiteLens_Complete.ipynb](notebooks/CiteLens_Complete.ipynb) into Colab. Choose a free CPU runtime with Python 3.11 or 3.12. Run all in smoke mode, then choose research for the full experiment. DRIVE enables optional persistence in your own Google Drive. The research profile uses quantized ONNX CPU inference, leaving CUDA and PyTorch untouched. The machine must have enough time for indexing, cross-encoding and reading. Running the notebook does not publish results.
-
-* [Owner question review](data/eval/review.csv) and [blind answer review](results/review.csv) use [this rubric](docs/REVIEW.md).
-* [Corpus attribution and model origins](docs/ATTRIBUTION.md) are paired with [the manifest](data/manifest/mdn.json) and [model checksums](configs/models.json).
-* [Interview guide](docs/INTERVIEW.md), [recovery and GitHub instructions](docs/RECOVERY.md), [progress log](PROJECT_PROGRESS.md) and [continuation notes](RESUME_TASK.md).
-
-## Optional local services
-
-Both the app and API accept explicitly dated versions such as `manual--2024-01-01.pdf` and `manual--2025-03-01.pdf`. Ask “As of 2024-07-01, what is the travel allowance?” to select the latest filename date at or before that day per document family. Undated documents remain searchable. With no date, both versions can be retrieved. Inspect cited filenames and check conflicting evidence. A filename is an explicit convention, independent of the legal effective date in a document.
-
-For private local use only, start the stateless FastAPI server in a separate terminal after setup.
-
-```sh
-.venv/bin/python -m pip install -r requirements-api.txt
-PYTHONPATH=src .venv/bin/python -m uvicorn citelens.api:app --host 127.0.0.1 --port 8765 --no-access-log
-```
-
-```sh
-curl http://127.0.0.1:8765/health
-curl -H 'Content-Type: application/json' http://127.0.0.1:8765/ask -d '{"question":"Who is the project manager?","documents":[{"name":"notes.txt","text":"The project manager is Priya Singh."}],"mode":"bm25"}'
-```
-
-Supply text for Markdown or plain text, or base64_data for binary documents. The request can set as_of to an ISO date or structure to true for heading-aware passage boundaries. Use one API worker. Requests are limited to 16 MiB, 30 submissions a minute and one inference at a time. A 120-second response timeout leaves the worker reserved until outstanding computation finishes. Public downloads use up to three attempts. Logs include stage metadata and omit document and question content. There is no public authentication or multi-tenant service layer.
-
-The optional container starts Streamlit on port 8501. It excludes uploads, checkpoints, environment files and model weights. First use still requires public downloads.
-
-```sh
-docker build -t citelens:dev .
-docker run --rm -p 127.0.0.1:8501:8501 citelens:dev
-```
-
-The manual GitHub Actions workflow runs offline unit checks after installing dependencies. No remote workflow was triggered. Check free minutes before dispatching. The deterministic retrieval fixture in [recall-v1.json](tests/fixtures/recall-v1.json) has 40 synthetic cases, 2.5 percentage points of resolution and a gate at a drop greater than three points. Its baseline is fixed independently of the MDN study.
+| Run tests, use the CLI, serve the FastAPI endpoints or build with Docker | [Operating guide](docs/OPERATIONS.md) |
+| Inspect the implementation | [Streamlit entry point](app.py) · [Python package](src/citelens) · [Settings](configs/default.yaml) · [Tests](tests) |
+| Reproduce the experiment | [Portable notebook](notebooks/CiteLens_Complete.ipynb) · [Run metadata](results/run.json) · [Research report](docs/REPORT.md) |
+| Check data and model provenance | [Attribution and licenses](docs/ATTRIBUTION.md) · [Pinned model revisions](configs/models.json) |
+| Back up or recover a release | [Recovery guide](docs/RECOVERY.md) · [Locked dependencies](requirements-lock.txt) · [Backup script](scripts/backup.py) |

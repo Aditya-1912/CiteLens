@@ -1,9 +1,9 @@
 # Continue CiteLens
 
-The frozen study has finished. There are 210 saved retrieval observations for 70 held-out questions, plus 140 paired reader observations. The 100 questions and 30 blind ratings still need owner review. See docs/REVIEW.md. No external judge ran. The Colab notebook supports optional replication. Do not tune against these held-out outcomes or overwrite this report to refresh timing.
+Work on the private [dev branch](https://github.com/Aditya-1912/CiteLens/tree/dev). Review the [build log](PROJECT_PROGRESS.md) and [recovery guide](docs/RECOVERY.md). Preserve existing history and keep raw uploads, weights, credentials, indexes and private working data outside Git.
 
-Work on dev only. Read PROJECT_PROGRESS.md and docs/RECOVERY.md. Check the exact private GitHub target Aditya-1912/CiteLens and inspect all refs before publishing. Both Git and the connector returned repository-not-found on the latest access checks. Publish once to dev when verified. Do not touch main or force a push.
+From a clean checkout on Linux with Python 3.12, run `make restore`, then `./run.sh`. For a portable release, run `make backup` on a clean dev commit. See [operations](docs/OPERATIONS.md) for individual commands.
 
-To verify locally, run make setup, install requirements-api.txt for optional tests, then run make verify and CITELENS_MODELS=1 CITELENS_RESEARCH=1 make test. To run the interactive application, use ./run.sh. Build the portable archives with make backup from a clean release commit. Keep uploads, models and .local outside source control.
+The frozen CPU study has finished with 210 retrieval observations and 140 reader outputs on 70 test questions. The owner still needs to review the 100 draft questions and complete the 30 blinded ratings using the [review guide](docs/REVIEW.md). No external judge ran. Colab replication is optional and remains pending.
 
-The original measured retrieval and reader code is fingerprinted. The interactive support checks in chat.py and dated version selection are separate. Rebuild derived tables only with python -m citelens report, then run make verify. An interrupted reproduction resumes its matching records from .local. Never supply a cache from another experiment.
+The study fingerprints its measured source and inputs. The chat safeguards and dated version selection are separate from the measured reader. Run `make verify` to check the original study. Use a separate checkout for reproduction. Keep the original measurements and use a fresh holdout for any future tuning.

@@ -23,15 +23,50 @@ primary += (
     else " The interval excludes zero under the provisional labels. Human verification remains necessary."
 )
 primary += f" Normalized answer exact match was {a['em']:.1%} with BM25 and {b['em']:.1%} with reranking."
-p = Path("README.md")
-content = p.read_text().split("<!-- measured -->")
-p.write_text(
-    content[0]
-    + "<!-- measured -->\n\n"
-    + primary
-    + "\n\n![CPU retrieval comparison](results/recall.svg)\n\n<!-- measured -->"
-    + content[-1]
-)
+
+
+def update_readme():
+    path = Path("README.md")
+    marker = "<!-- measured -->"
+    text = path.read_text()
+    if text.count(marker) != 2:
+        raise ValueError("README.md must contain two measured section markers")
+    before, _, after = text.split(marker)
+    lines = [
+        "| Retrieval method | Recall@1 | Recall@5 | Median retrieval | Answer exact match |",
+        "| --- | ---: | ---: | ---: | ---: |",
+    ]
+    methods = [("BM25", a), ("Hybrid", s["hybrid"]), ("Hybrid + reranking", b)]
+    for label, result in methods:
+        em = f"{result['em']:.1%}" if result.get("em") is not None else "Retrieval only"
+        lines.append(
+            f"| {label} | {result['R1']:.1%} | {result['R5']:.1%} "
+            f"| {result['retrieval_ms'][0]:,.1f} ms | {em} |"
+        )
+    lines.extend(
+        [
+            "",
+            f"Reranking changed Recall@5 by **{ci['mean'] * 100:+.1f} percentage points** "
+            f"compared with BM25. The 95% paired cluster bootstrap interval was "
+            f"{lo * 100:+.1f} to {hi * 100:+.1f} points ({ci['valid']:,} resamples). "
+            + (
+                "The interval includes zero, so a gain remains uncertain."
+                if lo <= 0 <= hi
+                else "The estimate depends on the provisional labels."
+            ),
+            "",
+            f"Answer quality was the main limitation. Exact match uses normalized answers on "
+            f"{a['em_n']} questions. Of the {a['n'] - a['answerable']} questions without supporting "
+            f"evidence, the reader answered {a['fn']} with BM25 and {b['fn']} with reranking "
+            "when it should have declined.",
+        ]
+    )
+    path.write_text(
+        before + marker + "\n\n" + "\n".join(lines) + "\n\n" + marker + after
+    )
+
+
+update_readme()
 
 
 def pct(x):

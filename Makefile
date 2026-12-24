@@ -24,3 +24,20 @@ backup:
 	$(PY) scripts/backup.py
 notebook:
 	$(PY) scripts/notebook.py
+
+# Recreate all runtime, research, test and API dependencies in the project venv.
+.PHONY: restore
+restore:
+	$(PYTHON) -c 'import sys; assert sys.version_info[:2] == (3, 12), "Use Python 3.12 for the locked environment"'
+	$(PYTHON) -m venv .venv
+	@if command -v uv >/dev/null 2>&1; then \
+		uv pip install --python $(PY) -r requirements-lock.txt; \
+	else \
+		$(PY) -m pip install -r requirements-lock.txt; \
+	fi
+	$(PY) -m pip check
+	mkdir -p data/raw
+	$(CLI) fetch
+	$(CLI) models
+	$(CLI) verify
+	CITELENS_MODELS=1 CITELENS_RESEARCH=1 $(PY) -m pytest -q
